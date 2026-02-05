@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Swal from 'sweetalert2';
 
 interface DashboardProps {
   theme: 'light' | 'dark';
@@ -74,6 +75,14 @@ const Dashboard: React.FC<DashboardProps> = ({ theme }) => {
     // TODO: Send to backend
     setShowTimeInModal(false);
     setTimeInData({ date: new Date().toISOString().split('T')[0], time: '' });
+    
+    Swal.fire({
+      icon: 'success',
+      title: 'Time In Recorded!',
+      text: `Successfully recorded at ${timeInData.time}`,
+      timer: 2000,
+      showConfirmButton: false
+    });
   };
 
   const handleTimeOutSubmit = (e: React.FormEvent) => {
@@ -91,15 +100,14 @@ const Dashboard: React.FC<DashboardProps> = ({ theme }) => {
     // TODO: Send to backend
     setShowTimeOutModal(false);
     setTimeOutData({ date: new Date().toISOString().split('T')[0], time: '' });
-  };
-
-  const getStatusBadge = (status: string) => {
-    const statusClasses = {
-      'Present': 'bg-green-500 text-white',
-      'Late': 'bg-yellow-500 text-white',
-      'Incomplete': 'bg-red-500 text-white',
-    };
-    return statusClasses[status as keyof typeof statusClasses] || 'bg-gray-500 text-white';
+    
+    Swal.fire({
+      icon: 'success',
+      title: 'Time Out Recorded!',
+      text: `Successfully recorded at ${timeOutData.time}`,
+      timer: 2000,
+      showConfirmButton: false
+    });
   };
 
   const recentAttendance = [

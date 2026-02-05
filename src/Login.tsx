@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 
 interface LoginProps {
   onLogin: (userData: any) => void;
@@ -37,16 +38,36 @@ const Login: React.FC<LoginProps> = ({ onLogin, onShowSignup }) => {
       });
 
       const data = await response.json();
+      console.log('Login response:', data);
 
       if (data.success) {
+        console.log('User ID:', data.user.id);
         localStorage.setItem('user', JSON.stringify(data.user));
         localStorage.setItem('userId', data.user.id.toString());
-        onLogin(data.user);
+        console.log('Saved userId to localStorage:', localStorage.getItem('userId'));
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'Login Successful!',
+          text: `Welcome back, ${data.user.full_name || data.user.username}!`,
+          timer: 2000,
+          showConfirmButton: false
+        }).then(() => {
+          onLogin(data.user);
+        });
       } else {
-        setError(data.message || 'Login failed');
+        Swal.fire({
+          icon: 'error',
+          title: 'Login Failed',
+          text: data.message || 'Invalid credentials',
+        });
       }
     } catch (err) {
-      setError('Connection error. Please try again.');
+      Swal.fire({
+        icon: 'error',
+        title: 'Connection Error',
+        text: 'Please check if XAMPP is running and try again.',
+      });
       console.error('Login error:', err);
     } finally {
       setLoading(false);

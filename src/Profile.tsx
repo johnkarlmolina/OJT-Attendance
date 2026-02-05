@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Swal from 'sweetalert2';
 
 interface ProfileProps {
   theme: 'light' | 'dark';
@@ -15,7 +16,6 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
   });
   const [photoUrl, setPhotoUrl] = useState<string>('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -68,14 +68,31 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
 
     const userId = localStorage.getItem('userId');
+    console.log('Submitting profile with userId:', userId);
+    
     if (!userId) {
-      setMessage('User not logged in');
+      Swal.fire({
+        icon: 'error',
+        title: 'Not Logged In',
+        text: 'Please login to update your profile.',
+      });
       setLoading(false);
       return;
     }
+
+    const payload = {
+      user_id: parseInt(userId),
+      full_name: profile.name,
+      email: profile.email,
+      phone: profile.phone,
+      department: profile.department,
+      position: profile.position,
+      student_id: profile.employeeId,
+    };
+    
+    console.log('Sending payload:', payload);
 
     try {
       const response = await fetch('http://localhost/ojt-attendance/backend/update_profile.php', {
@@ -83,15 +100,7 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          user_id: parseInt(userId),
-          full_name: profile.name,
-          email: profile.email,
-          phone: profile.phone,
-          department: profile.department,
-          position: profile.position,
-          student_id: profile.employeeId,
-        }),
+        body: JSON.stringify(payload),
       });
 
       console.log('Response status:', response.status);
@@ -99,16 +108,29 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
       console.log('Response data:', data);
       
       if (data.success) {
-        setMessage('Profile updated successfully!');
         setIsEditing(false);
-        setTimeout(() => setMessage(''), 3000);
+        Swal.fire({
+          icon: 'success',
+          title: 'Profile Updated!',
+          text: 'Your profile has been successfully updated.',
+          timer: 2000,
+          showConfirmButton: false
+        });
       } else {
-        setMessage('Error: ' + data.message);
+        Swal.fire({
+          icon: 'error',
+          title: 'Update Failed',
+          text: data.message || 'Could not update profile',
+        });
         console.error('Update failed:', data.message);
       }
     } catch (error) {
-      setMessage('Error updating profile');
-      console.error('Error:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Connection Error',
+        text: 'Please check if XAMPP is running.',
+      });
+      console.error('Fetch Error:', error);
     } finally {
       setLoading(false);
     }
@@ -124,7 +146,11 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
 
     const userId = localStorage.getItem('userId');
     if (!userId) {
-      setMessage('User not logged in');
+      Swal.fire({
+        icon: 'error',
+        title: 'Not Logged In',
+        text: 'Please login to upload photo.',
+      });
       return;
     }
 
@@ -151,13 +177,26 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
       
       if (data.success) {
         setPhotoUrl(data.photo_url);
-        setMessage('Photo uploaded successfully!');
-        setTimeout(() => setMessage(''), 3000);
+        Swal.fire({
+          icon: 'success',
+          title: 'Photo Uploaded!',
+          text: 'Your profile photo has been updated.',
+          timer: 2000,
+          showConfirmButton: false
+        });
       } else {
-        setMessage('Error uploading photo: ' + data.message);
+        Swal.fire({
+          icon: 'error',
+          title: 'Upload Failed',
+          text: data.message || 'Could not upload photo',
+        });
       }
     } catch (error) {
-      setMessage('Error uploading photo');
+      Swal.fire({
+        icon: 'error',
+        title: 'Upload Error',
+        text: 'Failed to upload photo. Please try again.',
+      });
       console.error('Error:', error);
     } finally {
       setLoading(false);
@@ -169,17 +208,6 @@ const Profile: React.FC<ProfileProps> = ({ theme }) => {
       <div className="p-4 md:p-6">
         <h1 className={`text-3xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>Profile</h1>
         <p className={`mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Manage your personal information</p>
-      
-        {/* Success/Error Message */}
-        {message && (
-          <div className={`mb-4 p-4 rounded-md ${
-            message.includes('success') 
-              ? 'bg-green-100 text-green-800 border border-green-300' 
-              : 'bg-red-100 text-red-800 border border-red-300'
-          }`}>
-            {message}
-          </div>
-        )}
 
         {!isEditing ? (
           // View Mode

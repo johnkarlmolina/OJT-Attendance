@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 
 interface SignupProps {
   onSignupSuccess: () => void;
@@ -30,14 +31,22 @@ const Signup: React.FC<SignupProps> = ({ onSignupSuccess, onBackToLogin }) => {
 
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      Swal.fire({
+        icon: 'error',
+        title: 'Password Mismatch',
+        text: 'Passwords do not match',
+      });
       setLoading(false);
       return;
     }
 
     // Validate password length
     if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
+      Swal.fire({
+        icon: 'error',
+        title: 'Weak Password',
+        text: 'Password must be at least 6 characters',
+      });
       setLoading(false);
       return;
     }
@@ -57,13 +66,27 @@ const Signup: React.FC<SignupProps> = ({ onSignupSuccess, onBackToLogin }) => {
       const data = await response.json();
 
       if (data.success) {
-        alert('Account created successfully! Please login.');
-        onSignupSuccess();
+        Swal.fire({
+          icon: 'success',
+          title: 'Account Created!',
+          text: 'Your account has been successfully created. Please login.',
+          confirmButtonText: 'Login Now'
+        }).then(() => {
+          onSignupSuccess();
+        });
       } else {
-        setError(data.message || 'Signup failed');
+        Swal.fire({
+          icon: 'error',
+          title: 'Signup Failed',
+          text: data.message || 'Could not create account',
+        });
       }
     } catch (err) {
-      setError('Connection error. Please try again.');
+      Swal.fire({
+        icon: 'error',
+        title: 'Connection Error',
+        text: 'Please check if XAMPP is running and try again.',
+      });
       console.error('Signup error:', err);
     } finally {
       setLoading(false);
